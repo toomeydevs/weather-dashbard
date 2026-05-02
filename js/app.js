@@ -252,8 +252,16 @@ searchForm.addEventListener('submit', function(event) {
   event.preventDefault();
   const city = searchInput.value.trim();
   if (city === '') return;
+   hideError();
   fetchWeatherByCity(city);
   searchInput.blur(); // hide keyboard on mobile
+});
+
+searchInput.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    searchInput.value = '';
+    searchInput.blur();
+  }
 });
 
 locationBtn.addEventListener('click', function() {
@@ -311,6 +319,8 @@ unitToggle.addEventListener('click', function() {
     fetchWeatherByCity(city);
   }
 });
+
+
 
 // ===== LOAD LAST SEARCHED CITY ON STARTUP =====
 (function initialize() {

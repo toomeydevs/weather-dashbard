@@ -58,6 +58,7 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 
 .header__controls {
@@ -174,6 +175,7 @@ body {
   padding: var(--spacing-lg);
   box-shadow: var(--shadow-lg);
   margin-bottom: var(--spacing-lg);
+  animation: fadeIn 0.5s ease;
 }
 
 .current-weather__header {
@@ -185,6 +187,7 @@ body {
 
 .current-weather__city {
   font-size: 1.5rem;
+  color: var(--color-text);
 }
 
 .current-weather__date {
@@ -258,6 +261,7 @@ body {
   border-radius: var(--border-radius);
   padding: var(--spacing-lg);
   box-shadow: var(--shadow);
+  animation: fadeIn 0.5s ease;
 }
 
 .forecast__heading {
@@ -336,5 +340,16 @@ body.weather-mist {
     flex-direction: column;
     gap: var(--spacing-sm);
     align-items: flex-start;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
