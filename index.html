@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Weather Dashboard - Get current weather and 5-day forecast for any city">
+  <title>Weather Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="header__title">Weather Dashboard</h1>
+      <div class="header__controls">
+        <button id="location-btn" class="btn btn--icon" aria-label="Use my location">
+          📍
+        </button>
+        <button id="unit-toggle" class="btn btn--outline" aria-label="Toggle temperature unit">
+          °C / °F
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Search -->
+      <form id="search-form" class="search">
+        <input
+          type="text"
+          id="search-input"
+          class="search__input"
+          placeholder="Enter city name..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="search__button">Search</button>
+      </form>
+
+      <!-- Loading spinner (hidden by default) -->
+      <div id="loading" class="loading" aria-hidden="true">
+        <div class="loading__spinner"></div>
+        <p>Loading weather data...</p>
+      </div>
+
+      <!-- Error message (hidden by default) -->
+      <div id="error" class="error" role="alert" hidden></div>
+
+      <!-- Current weather -->
+      <section id="current-weather" class="current-weather" hidden>
+        <div class="current-weather__header">
+          <h2 class="current-weather__city" id="city-name"></h2>
+          <span class="current-weather__date" id="current-date"></span>
+        </div>
+        <div class="current-weather__main">
+          <div class="current-weather__temp-wrapper">
+            <span class="current-weather__temp" id="current-temp"></span>
+            <span class="current-weather__unit" id="current-unit">°C</span>
+          </div>
+          <img id="weather-icon" class="current-weather__icon" alt="" />
+        </div>
+        <p class="current-weather__desc" id="weather-desc"></p>
+        <div class="current-weather__details">
+          <div class="detail">
+            <span class="detail__label">Feels like</span>
+            <span class="detail__value" id="feels-like"></span>
+          </div>
+          <div class="detail">
+            <span class="detail__label">Humidity</span>
+            <span class="detail__value" id="humidity"></span>
+          </div>
+          <div class="detail">
+            <span class="detail__label">Wind</span>
+            <span class="detail__value" id="wind-speed"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Forecast -->
+      <section id="forecast" class="forecast" hidden>
+        <h2 class="forecast__heading">5-Day Forecast</h2>
+        <div id="forecast-container" class="forecast__container"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
