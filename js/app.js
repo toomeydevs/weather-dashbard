@@ -311,3 +311,14 @@ unitToggle.addEventListener('click', function() {
     fetchWeatherByCity(city);
   }
 });
+
+// ===== LOAD LAST SEARCHED CITY ON STARTUP =====
+(function initialize() {
+  const lastCity = localStorage.getItem('last-city');
+  if (lastCity) {
+    // Populate the input field
+    searchInput.value = lastCity;
+    // Fetch weather for that city
+    fetchWeatherByCity(lastCity);
+  }
+})();
