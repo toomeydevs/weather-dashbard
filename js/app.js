@@ -25,6 +25,8 @@ const feelsLikeEl = document.getElementById('feels-like');
 const humidityEl = document.getElementById('humidity');
 const windSpeedEl = document.getElementById('wind-speed');
 
+unitToggle.textContent = '°C / °F';
+
 // Forecast elements
 const forecastContainer = document.getElementById('forecast-container');
 
@@ -294,4 +296,18 @@ locationBtn.addEventListener('click', function() {
       maximumAge: 300000   // accept a cached position up to 5 minutes old
     }
   );
+});
+
+unitToggle.addEventListener('click', function() {
+  // Toggle unit
+  currentUnit = currentUnit === 'metric' ? 'imperial' : 'metric';
+  
+  // Update button text
+  unitToggle.textContent = currentUnit === 'metric' ? '°C / °F' : '°F / °C';
+  
+  // Re-fetch with new unit if we have data
+  if (currentWeatherData) {
+    const city = currentWeatherData.name;
+    fetchWeatherByCity(city);
+  }
 });
