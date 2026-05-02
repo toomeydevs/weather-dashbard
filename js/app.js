@@ -1,7 +1,7 @@
 'use strict';
 
 // ===== CONFIGURATION =====
-const API_KEY = "db71fb86e8432575d07fe4be1b49be5f" ;
+const API_KEY = 'ce1aa4dab9c1afc5da4594938eab9313' ;
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
 
 // ===== DOM ELEMENTS =====
@@ -96,6 +96,114 @@ function formatDay(timestamp) {
 }
 
 // ===== API CALLS =====
-async function fetchWeatherData(city) {
-  // This will be a reusable function that calls both current and forecast endpoints
+async function fetchWeatherByCity(city) {
+  showLoading();
+  hideError();
+
+  try {
+    // Fetch current weather
+    const currentResponse = await fetch(
+      `${BASE_URL}/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=${currentUnit}`
+    );
+
+    if (!currentResponse.ok) {
+      if (currentResponse.status === 404) {
+        throw new Error('City not found. Please check the spelling and try again.');
+      } else {
+        throw new Error('Failed to fetch weather data. Please try again later.');
+      }
+    }
+
+    const currentData = await currentResponse.json();
+    currentWeatherData = currentData;
+
+    // Fetch 5-day forecast using coordinates from current weather
+    const { lat, lon } = currentData.coord;
+    const forecastResponse = await fetch(
+      `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=${currentUnit}`
+    );
+
+    if (!forecastResponse.ok) {
+      throw new Error('Failed to fetch forecast data.');
+    }
+
+    const forecastData = await forecastResponse.json();
+
+    // Render everything
+    renderCurrentWeather(currentData);
+    renderForecast(forecastData);
+    setWeatherBackground(currentData.weather[0].main);
+
+    currentWeatherEl.hidden = false;
+    forecastEl.hidden = false;
+
+    // Save last searched city
+    localStorage.setItem('last-city', city);
+
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    hideLoading();
+  }
 }
+
+async function fetchWeatherByCoords(lat, lon) {
+  showLoading();
+  hideError();
+
+  try {
+    const currentResponse = await fetch(
+      `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=${currentUnit}`
+    );
+
+    if (!currentResponse.ok) {
+      throw new Error('Failed to fetch weather for your location.');
+    }
+
+    const currentData = await currentResponse.json();
+    currentWeatherData = currentData;
+
+    const forecastResponse = await fetch(
+      `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=${currentUnit}`
+    );
+
+    const forecastData = await forecastResponse.json();
+
+    renderCurrentWeather(currentData);
+    renderForecast(forecastData);
+    setWeatherBackground(currentData.weather[0].main);
+
+    currentWeatherEl.hidden = false;
+    forecastEl.hidden = false;
+
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    hideLoading();
+  }
+}
+
+// ===== RENDER FUNCTIONS =====
+function renderCurrentWeather(data) {
+  cityNameEl.textContent = `${data.name}, ${data.sys.country}`;
+  currentDateEl.textContent = formatDate(data.dt);
+  currentTempEl.textContent = Math.round(data.main.temp);
+  currentUnitEl.textContent = currentUnit === 'metric' ? '°C' : '°F';
+  weatherIconEl.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+  weatherIconEl.alt = data.weather[0].description;
+  weatherDescEl.textContent = data.weather[0].description;
+  feelsLikeEl.textContent = `${Math.round(data.main.feels_like)}${currentUnit === 'metric' ? '°C' : '°F'}`;
+  humidityEl.textContent = `${data.main.humidity}%`;
+  windSpeedEl.textContent = currentUnit === 'metric' 
+    ? `${data.wind.speed} m/s` 
+    : `${data.wind.speed} mph`;
+}
+
+// ===== EVENT LISTENERS =====
+searchForm.addEventListener('submit', function(event) {
+  event.preventDefault();
+  const city = searchInput.value.trim();
+  if (city === '') return;
+  fetchWeatherByCity(city);
+  searchInput.blur(); // hide keyboard on mobile
+});
