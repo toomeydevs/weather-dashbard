@@ -199,6 +199,52 @@ function renderCurrentWeather(data) {
     : `${data.wind.speed} mph`;
 }
 
+function renderForecast(data) {
+  // Clear previous forecast
+  forecastContainer.innerHTML = '';
+
+  // Group forecasts by day and pick the one closest to noon
+  const dailyForecasts = {};
+  
+  data.list.forEach(function(item) {
+    const date = new Date(item.dt * 1000);
+    const day = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    
+    // If we don't have this day yet, or this item is closer to noon (12:00)
+    if (!dailyForecasts[day]) {
+      dailyForecasts[day] = item;
+    } else {
+      const existingHour = new Date(dailyForecasts[day].dt * 1000).getHours();
+      const currentHour = date.getHours();
+      // Keep the one closer to 12
+      if (Math.abs(currentHour - 12) < Math.abs(existingHour - 12)) {
+        dailyForecasts[day] = item;
+      }
+    }
+  });
+
+  // Convert to array and take first 5 days
+  const forecastDays = Object.values(dailyForecasts).slice(0, 5);
+
+  // Create forecast cards
+  forecastDays.forEach(function(day) {
+    const card = document.createElement('div');
+    card.className = 'forecast-card';
+    
+    card.innerHTML = `
+      <p class="forecast-card__day">${formatDay(day.dt)}</p>
+      <img 
+        class="forecast-card__icon" 
+        src="https://openweathermap.org/img/wn/${day.weather[0].icon}.png" 
+        alt="${day.weather[0].description}"
+      />
+      <p class="forecast-card__temp">${Math.round(day.main.temp)}°</p>
+    `;
+    
+    forecastContainer.appendChild(card);
+  });
+}
+
 // ===== EVENT LISTENERS =====
 searchForm.addEventListener('submit', function(event) {
   event.preventDefault();
