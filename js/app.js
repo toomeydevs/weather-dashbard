@@ -253,3 +253,45 @@ searchForm.addEventListener('submit', function(event) {
   fetchWeatherByCity(city);
   searchInput.blur(); // hide keyboard on mobile
 });
+
+locationBtn.addEventListener('click', function() {
+  // Check if browser supports geolocation
+  if (!navigator.geolocation) {
+    showError('Geolocation is not supported by your browser.');
+    return;
+  }
+
+  showLoading();
+  hideError();
+
+  navigator.geolocation.getCurrentPosition(
+    // Success callback
+    function(position) {
+      const { latitude, longitude } = position.coords;
+      fetchWeatherByCoords(latitude, longitude);
+    },
+    // Error callback
+    function(error) {
+      hideLoading();
+      switch(error.code) {
+        case error.PERMISSION_DENIED:
+          showError('Location access denied. Please enable it in your browser settings.');
+          break;
+        case error.POSITION_UNAVAILABLE:
+          showError('Location information is unavailable. Please search for a city instead.');
+          break;
+        case error.TIMEOUT:
+          showError('Location request timed out. Please try again.');
+          break;
+        default:
+          showError('An unknown error occurred while getting your location.');
+      }
+    },
+    // Options
+    {
+      enableHighAccuracy: false,
+      timeout: 10000,
+      maximumAge: 300000   // accept a cached position up to 5 minutes old
+    }
+  );
+});
